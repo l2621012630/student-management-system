@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="ja" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>受講生情報更新</title>
+</head>
+<body>
+<h1>受講生情報更新</h1>
+
+<form method="post" th:action="@{/students/{id}(id=${editDetail.student.id})}" th:object="${editDetail}">
+    <ul role="alert" th:if="${#fields.hasAnyErrors()}">
+        <li th:each="error : ${#fields.allErrors()}" th:text="${error}"></li>
+    </ul>
+
+    <h2>受講生情報</h2>
+
+    <p>ID: <span th:text="*{student.id}"></span></p>
+    <div>
+        <label for="name">名前:</label>
+        <input id="name" maxlength="50" required th:field="*{student.name}" type="text">
+    </div>
+
+    <div>
+        <label for="kanaName">カナ名:</label>
+        <input id="kanaName" maxlength="50" required th:field="*{student.kanaName}" type="text">
+    </div>
+
+    <div>
+        <label for="nickname">ニックネーム:</label>
+        <input id="nickname" maxlength="50" th:field="*{student.nickname}" type="text">
+    </div>
+
+    <div>
+        <label for="email">メールアドレス:</label>
+        <input id="email" maxlength="50" required th:field="*{student.email}" type="email">
+    </div>
+
+    <div>
+        <label for="area">地域:</label>
+        <input id="area" maxlength="50" th:field="*{student.area}" type="text">
+    </div>
+
+    <div>
+        <label for="age">年齢:</label>
+        <input id="age" min="0" required th:field="*{student.age}" type="number">
+    </div>
+
+    <div>
+        <label for="sex">性別:</label>
+        <input id="sex" maxlength="10" th:field="*{student.sex}" type="text">
+    </div>
+
+    <div>
+        <label for="remark">備考:</label>
+        <textarea id="remark" th:field="*{student.remark}"></textarea>
+    </div>
+
+    <h2>コース情報</h2>
+
+    <p th:if="${#lists.isEmpty(editDetail.studentCourses)}">登録されているコースはありません。</p>
+    <table border="1" th:unless="${#lists.isEmpty(editDetail.studentCourses)}">
+        <thead>
+        <tr>
+            <th>コースID</th>
+            <th>コース名</th>
+            <th>開始日時</th>
+            <th>終了日時</th>
+        </tr>
+        </thead>
+        <tbody>
+        <tr th:each="course, row : *{studentCourses}">
+            <td>
+                <span th:text="${course.id}"></span>
+                <input th:field="*{studentCourses[__${row.index}__].id}" type="hidden">
+            </td>
+            <td><input aria-label="コース名" maxlength="50" required
+                       th:field="*{studentCourses[__${row.index}__].courseName}" type="text"></td>
+            <td><input aria-label="開始日時" step="1"
+                       th:field="*{studentCourses[__${row.index}__].courseStartAt}" type="datetime-local"></td>
+            <td><input aria-label="終了日時" step="1"
+                       th:field="*{studentCourses[__${row.index}__].courseEndAt}" type="datetime-local"></td>
+        </tr>
+        </tbody>
+    </table>
+    <p>
+        <label><input type="checkbox" th:field="*{student.deleted}"> この受講生をキャンセルする（更新後、一覧から非表示になります）</label>
+    </p>
+    <button type="submit">更新</button>
+</form>
+
+<p><a th:href="@{/students}">受講生一覧へ戻る</a></p>
+</body>
+</html>
